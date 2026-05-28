@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Real Estate Matchmaking Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ==========================================================================
+           1. CORE VARIABLES & SETUP
+           ========================================================================== */
+        :root {
+            --dark-green: #0F3D2E;
+            --white: #FFFFFF;
+            --light-gray: #F4F6F5;
+            --charcoal: #1F2933;
+            --blue-accent: #2F80ED;
+            --gold-accent: #C9A227;
+            --red-accent: #E53E3E;
+            --green-accent: #38A169;
+            --border-radius: 12px;
+            --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 25px rgba(0,0,0,0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            /* Presentation overrides */
+            display: block; 
+            overflow: hidden;
+            background-color: #0b111a; 
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Base slide dimensions - Fixed 16:9 ratio */
+        .slide-container {
+            width: 1280px; 
+            height: 720px;
+            background: var(--light-gray);
+            position: relative;
+            overflow: hidden;
+            color: var(--charcoal);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            border-radius: 8px; /* Slight rounding for presentation mode */
+        }
+
+        /* Typography */
+        h1 { font-size: 56px; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        h2.slide-title { font-size: 42px; font-weight: 700; color: var(--dark-green); margin-bottom: 30px; }
+        p { font-size: 22px; line-height: 1.6; color: var(--charcoal); }
+        .text-accent { color: var(--blue-accent); }
+
+        /* Background Utilities */
+        .bg-mesh {
+            background-image: radial-gradient(at 40% 20%, hsla(160,60%,95%,1) 0px, transparent 50%),
+                              radial-gradient(at 80% 0%, hsla(210,100%,95%,1) 0px, transparent 50%),
+                              radial-gradient(at 0% 50%, hsla(45,100%,95%,1) 0px, transparent 50%);
+            background-color: var(--light-gray);
+        }
+        .bg-dark-mesh {
+            background: linear-gradient(135deg, var(--charcoal) 0%, var(--dark-green) 100%);
+            color: var(--white);
+        }
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+        }
+        .bg-grid-light {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+        }
+
+        /* Reusable Components */
+        .browser-mockup {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .browser-header {
+            height: 40px; background: #E2E8F0; display: flex; align-items: center; padding: 0 15px; gap: 8px;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot.r { background: #FC8181; } .dot.y { background: #F6E05E; } .dot.g { background: #68D391; }
+        .browser-content {
+            flex-grow: 1; background: #F7FAFC; display: flex; align-items: center; justify-content: center;
+            border: 2px dashed #CBD5E0; margin: 10px; border-radius: 8px; position: relative;
+        }
+        .placeholder-label {
+            color: #718096; font-weight: 600; font-size: 18px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+
+        /* ==========================================================================
+           2. SLIDE SPECIFIC STYLES
+           ========================================================================== */
+        
+        /* Slide 1: Title */
+        .s1-layout { display: flex; height: 100%; }
+        .s1-left { flex: 1; padding: 100px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2; }
+        .s1-tag { background: rgba(47, 128, 237, 0.2); color: #63B3ED; padding: 8px 16px; border-radius: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; margin-bottom: 20px; align-self: flex-start; }
+        .s1-right { flex: 1; padding: 40px; display: flex; align-items: center; justify-content: center; }
+        .hero-placeholder { width: 100%; height: 100%; border-radius: 20px; background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .ai-circuit { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.05; background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 20px 20px; pointer-events: none; }
+
+        /* Slide 2: Intro */
+        .s2-layout { display: flex; height: 100%; padding: 60px; gap: 60px; }
+        .s2-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .s2-cards { display: flex; gap: 20px; margin-top: 50px; }
+        .s2-card { background: var(--white); padding: 20px; border-radius: var(--border-radius); box-shadow: var(--shadow-sm); flex: 1; border-top: 4px solid var(--blue-accent); }
+        .s2-card i { font-size: 24px; color: var(--blue-accent); margin-bottom: 15px; }
+        .s2-right { flex: 1; }
+
+        /* Slide 3: Problems */
+        .s3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 50px; position: relative; z-index: 2; }
+        .s3-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 30px; border-radius: var(--border-radius); border: 1px solid rgba(255,255,255,0.1); }
+        .s3-card:nth-child(4) { grid-column: 1 / 3; }
+        .s3-card:nth-child(5) { grid-column: 2 / 4; }
+        .s3-card i { font-size: 30px; color: var(--red-accent); margin-bottom: 20px; }
+        .s3-card p { color: var(--light-gray); font-size: 20px; }
+
+        /* Slide 4: Why AI */
+        .s4-layout { display: flex; align-items: center; justify-content: center; gap: 40px; height: calc(100% - 150px); padding: 0 80px; }
+        .s4-col { flex: 1; background: var(--white); border-radius: var(--border-radius); padding: 40px; box-shadow: var(--shadow-md); height: 100%; display: flex; flex-direction: column; position: relative; border: 1px solid #E2E8F0; }
+        .s4-col.ai { border-color: var(--blue-accent); background: #F0F7FF; }
+        .s4-col.ai h3 { color: var(--blue-accent); }
+        .s4-col h3 { font-size: 28px; margin-bottom: 20px; color: var(--charcoal); display: flex; align-items: center; gap: 15px; }
+        .s4-vs { width: 60px; height: 60px; background: var(--dark-green); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; flex-shrink: 0; box-shadow: var(--shadow-md); z-index: 10; }
+        .s4-ph { flex-grow: 1; border: 2px dashed #CBD5E0; border-radius: 8px; margin-top: 20px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.5); }
+
+        /* Slide 5: AI Engine Diagram */
+        .s5-diagram { position: relative; height: 500px; display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+        .s5-core { width: 280px; height: 280px; background: var(--dark-green); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); text-align: center; box-shadow: 0 0 0 10px rgba(15, 61, 46, 0.1), var(--shadow-lg); z-index: 2; }
+        .s5-core h3 { font-size: 26px; margin-top: 15px; }
+        .s5-node { position: absolute; background: var(--white); padding: 25px; border-radius: var(--border-radius); box-shadow: var(--shadow-md); width: 260px; text-align: center; border-bottom: 4px solid var(--blue-accent); }
+        .s5-node i { font-size: 32px; color: var(--blue-accent); margin-bottom: 15px; }
+        .s5-node.top { top: 0; }
+        .s5-node.left { left: 80px; bottom: 50px; }
+        .s5-node.right { right: 80px; bottom: 50px; }
+        .s5-arrow { position: absolute; color: var(--blue-accent); font-size: 24px; opacity: 0.5; }
+        
+        /* Slide 6: Content Based */
+        .s6-layout { display: flex; padding: 60px; gap: 60px; height: 100%; }
+        .s6-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .s6-chips { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 30px; }
+        .s6-chip { background: var(--white); padding: 12px 24px; border-radius: 30px; font-weight: 600; color: var(--dark-green); box-shadow: var(--shadow-sm); border: 1px solid #E2E8F0; display: flex; align-items: center; gap: 10px; }
+        .s6-chip i { color: var(--blue-accent); }
+        .s6-right { flex: 1; display: flex; align-items: center; justify-content: center; }
+        .card-mockup { width: 380px; height: 500px; background: var(--white); border-radius: 20px; box-shadow: var(--shadow-lg); border: 1px solid #E2E8F0; display: flex; flex-direction: column; padding: 15px; }
+        .card-img-ph { height: 200px; background: #EDF2F7; border-radius: 12px; border: 2px dashed #CBD5E0; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+
+        /* Slide 7: Behavior Based */
+        .s7-journey { display: flex; align-items: center; justify-content: space-between; margin-top: 80px; padding: 0 40px; position: relative; }
+        .s7-line { position: absolute; top: 50%; left: 100px; right: 400px; height: 4px; background: #E2E8F0; z-index: 1; transform: translateY(-50%); }
+        .s7-col { display: flex; flex-direction: column; gap: 20px; position: relative; z-index: 2; }
+        .s7-signal { background: var(--white); padding: 15px 25px; border-radius: 30px; box-shadow: var(--shadow-sm); font-weight: 600; border: 1px solid #E2E8F0; display: flex; align-items: center; gap: 10px; }
+        .s7-signal i { color: var(--gold-accent); }
+        .s7-profile { width: 220px; height: 220px; background: var(--blue-accent); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); text-align: center; box-shadow: var(--shadow-lg); z-index: 2; border: 8px solid #EBF8FF; }
+        .s7-right { width: 400px; height: 450px; z-index: 2; }
+
+        /* Slide 8: Feedback Loop (REDESIGNED) */
+        .s8-layout { display: flex; padding: 60px; gap: 60px; height: 100%; }
+        .s8-left { width: 45%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .s8-card-mockup { width: 100%; max-width: 420px; height: 100%; background: var(--white); border-radius: var(--border-radius); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; border: 1px solid #E2E8F0; overflow: hidden; }
+        .s8-card-content { flex-grow: 1; border: 2px dashed #CBD5E0; margin: 20px; border-radius: 8px; background: #F7FAFC; display: flex; align-items: center; justify-content: center; }
+        .s8-buttons-container { padding: 0 20px 20px 20px; display: flex; gap: 10px; flex-direction: column; }
+        .s8-btn { padding: 12px; border-radius: 8px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--white); }
+        .s8-btn.green { background: var(--green-accent); }
+        .s8-btn.gold { background: var(--gold-accent); }
+        .s8-btn.red { background: var(--red-accent); }
+        .s8-right { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .s8-list { list-style: none; margin: 30px 0; display: flex; flex-direction: column; gap: 15px; }
+        .s8-list li { font-size: 20px; display: flex; align-items: center; gap: 15px; background: var(--white); padding: 15px 20px; border-radius: 8px; box-shadow: var(--shadow-sm); }
+        .s8-loop-diagram { display: flex; align-items: center; justify-content: space-between; background: var(--white); padding: 30px; border-radius: var(--border-radius); margin-top: 30px; box-shadow: var(--shadow-md); border-left: 6px solid var(--blue-accent); }
+        .s8-loop-node { text-align: center; font-weight: 600; font-size: 18px; color: var(--charcoal); }
+        .s8-loop-node i { display: block; font-size: 28px; margin-bottom: 10px; color: var(--blue-accent); }
+        .s8-loop-arrow { color: #CBD5E0; font-size: 24px; }
+
+        /* Slide 9: User Flow */
+        .s9-flow { display: flex; align-items: center; justify-content: space-between; margin-top: 100px; padding: 0 20px; position: relative; }
+        .s9-line { position: absolute; top: 50%; left: 40px; right: 40px; height: 4px; background: var(--blue-accent); opacity: 0.2; z-index: 1; transform: translateY(-50%); }
+        .s9-step { background: var(--white); width: 200px; padding: 30px 20px; border-radius: var(--border-radius); text-align: center; box-shadow: var(--shadow-md); position: relative; z-index: 2; border: 2px solid transparent; }
+        .s9-step i { font-size: 36px; color: var(--blue-accent); margin-bottom: 20px; }
+        .s9-step h4 { font-size: 18px; color: var(--charcoal); }
+        .s9-step.ai { background: var(--dark-green); color: var(--white); border-color: var(--blue-accent); transform: scale(1.1); }
+        .s9-step.ai i, .s9-step.ai h4 { color: var(--white); }
+
+        /* Slide 10: Recommendation Placement */
+        .s10-layout { display: flex; gap: 40px; height: calc(100% - 150px); padding: 0 60px; }
+        .s10-col { flex: 1; display: flex; flex-direction: column; }
+        .s10-label { text-align: center; font-size: 20px; font-weight: 600; color: var(--charcoal); margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* Slide 11: Tech Stack */
+        .s11-stack { display: flex; flex-direction: column; gap: 15px; margin-top: 40px; max-width: 900px; margin-left: auto; margin-right: auto; }
+        .s11-layer { background: var(--white); border-radius: var(--border-radius); box-shadow: var(--shadow-md); display: flex; overflow: hidden; border: 1px solid #E2E8F0; }
+        .s11-title { width: 250px; background: var(--dark-green); color: var(--white); padding: 25px; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 15px; }
+        .s11-layer:nth-child(2) .s11-title { background: #18523E; }
+        .s11-layer:nth-child(3) .s11-title { background: #236B52; }
+        .s11-layer:nth-child(4) .s11-title { background: var(--charcoal); }
+        .s11-content { padding: 25px 35px; flex-grow: 1; display: flex; align-items: center; gap: 30px; font-weight: 600; font-size: 18px; color: var(--charcoal); }
+        .s11-icons { display: flex; gap: 15px; color: #A0AEC0; font-size: 28px; }
+
+        /* ==========================================================================
+           3. PRESENTATION ENGINE (ANIMATIONS & UI)
+           ========================================================================== */
+        #presentation-area {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .slide-wrapper {
+            position: absolute;
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(100px) scale(0.95);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .slide-wrapper.active {
+            opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); z-index: 2;
+        }
+
+        .slide-wrapper.past {
+            transform: translateX(-100px) scale(0.95);
+        }
+
+        /* Staggered Animations */
+        .animate-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            will-change: opacity, transform;
+        }
+        
+        .slide-wrapper.active .animate-item { opacity: 1; transform: translateY(0); }
+
+        /* Navigation UI */
+        .presentation-nav {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 20px;
+            background: rgba(31, 41, 51, 0.85); backdrop-filter: blur(10px);
+            padding: 12px 24px; border-radius: 50px; z-index: 100;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--white); transition: opacity 0.3s;
+        }
+
+        .presentation-nav:hover { background: rgba(31, 41, 51, 0.95); }
+
+        .presentation-nav button {
+            background: rgba(255,255,255,0.1); border: none; color: var(--white);
+            font-size: 16px; cursor: pointer; width: 40px; height: 40px; border-radius: 50%;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+
+        .presentation-nav button:hover { background: var(--blue-accent); transform: scale(1.1); }
+
+        .progress-container { width: 200px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--blue-accent); width: 0%; transition: width 0.4s ease; }
+        .slide-counter { font-size: 14px; font-weight: 600; min-width: 50px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide-container bg-dark-mesh slide-content">
+    <div class="ai-circuit"></div>
+    <div class="s1-layout">
+        <div class="s1-left">
+            <div class="s1-tag"><i class="fa-solid fa-graduation-cap"></i> Graduation Project</div>
+            <h1 class="text-white">AI-Powered Real Estate Matchmaking Platform</h1>
+            <p class="text-gray-300">A smart web platform for property search, management, and personalized recommendations.</p>
+        </div>
+        <div class="s1-right">
+            <div class="hero-placeholder">
+                <div class="placeholder-label" style="color: white; opacity: 0.8;">
+                    <i class="fa-regular fa-image fa-2x"></i>
+                    Insert Real Estate Hero Image
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 2: INTRO -->
+<div class="slide-container bg-mesh slide-content">
+    <div class="s2-layout">
+        <div class="s2-left">
+            <h2 class="slide-title">Project Introduction</h2>
+            <p>Our project is a dynamic real estate web platform that helps users search, view, save, and compare properties.</p>
+            <p style="margin-top: 20px;">It also provides <span class="text-accent">AI-powered recommendations</span> to make the property search faster and more personalized.</p>
+            
+            <div class="s2-cards">
+                <div class="s2-card">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h4>Search</h4>
+                </div>
+                <div class="s2-card">
+                    <i class="fa-regular fa-heart"></i>
+                    <h4>Save</h4>
+                </div>
+                <div class="s2-card">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <h4>Recommend</h4>
+                </div>
+            </div>
+        </div>
+        <div class="s2-right">
+            <div class="browser-mockup" style="height: 100%;">
+                <div class="browser-header">
+                    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                </div>
+                <div class="browser-content">
+                    <div class="placeholder-label">
+                        <i class="fa-solid fa-desktop fa-2x"></i>
+                        Insert Website Home Page Screenshot
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 3: PROBLEMS -->
+<div class="slide-container bg-dark-mesh slide-content" style="padding: 60px;">
+    <div class="ai-circuit" style="opacity: 0.1;"></div>
+    <h2 class="slide-title text-white">The Problems</h2>
+    <p class="text-gray-300">Users face many challenges while searching for properties:</p>
+    
+    <div class="s3-grid">
+        <div class="s3-card">
+            <i class="fa-solid fa-layer-group"></i>
+            <p>Too many property options</p>
+        </div>
+        <div class="s3-card">
+            <i class="fa-solid fa-scale-unbalanced"></i>
+            <p>Difficult manual comparison</p>
+        </div>
+        <div class="s3-card">
+            <i class="fa-regular fa-clock"></i>
+            <p>Time-consuming search process</p>
+        </div>
+        <div class="s3-card">
+            <i class="fa-solid fa-user-slash"></i>
+            <p>Recommendations are not personalized</p>
+        </div>
+        <div class="s3-card">
+            <i class="fa-solid fa-comments-dollar"></i>
+            <p>Communication and property management need better organization</p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 4: WHY AI -->
+<div class="slide-container bg-grid slide-content">
+    <div style="padding: 40px 60px 0;">
+        <h2 class="slide-title">Why We Used AI</h2>
+        <p>We used AI to improve the user experience by recommending properties that match user needs. AI helps users find suitable properties based on property details, behavior, and feedback.</p>
+    </div>
+    
+    <div class="s4-layout">
+        <div class="s4-col">
+            <h3><i class="fa-solid fa-list"></i> Traditional Search</h3>
+            <p style="font-size: 16px; color: #718096;">Manual filtering, overwhelming options, generic results.</p>
+            <div class="s4-ph">
+                <div class="placeholder-label" style="font-size: 14px;">Standard Search UI</div>
+            </div>
+        </div>
+        
+        <div class="s4-vs"><i class="fa-solid fa-arrow-right"></i></div>
+        
+        <div class="s4-col ai">
+            <h3><i class="fa-solid fa-brain"></i> AI Matchmaking</h3>
+            <p style="font-size: 16px; color: #718096;">Smart scoring, personalized feeds, behavioral learning.</p>
+            <div class="s4-ph" style="border-color: var(--blue-accent); background: rgba(47,128,237,0.05);">
+                <div class="placeholder-label" style="color: var(--blue-accent);">
+                    <i class="fa-solid fa-chart-network fa-2x" style="margin-bottom: 10px;"></i>
+                    Insert AI Matching Visual
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 5: AI OVERVIEW -->
+<div class="slide-container bg-light-mesh slide-content" style="padding: 60px;">
+    <h2 class="slide-title" style="text-align: center;">AI Recommendation Overview</h2>
+    <p style="text-align: center; max-width: 800px; margin: 0 auto;">This makes the recommendations more accurate and personalized by combining multiple data points.</p>
+    
+    <div class="s5-diagram">
+        <div class="s5-node top">
+            <i class="fa-solid fa-house-chimney"></i>
+            <h4>Content Data</h4>
+            <p style="font-size: 14px; margin-top: 5px; color: #718096;">Property Features</p>
+        </div>
+        <div class="s5-node left">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            <h4>User Behavior</h4>
+            <p style="font-size: 14px; margin-top: 5px; color: #718096;">Clicks & Saves</p>
+        </div>
+        <div class="s5-node right">
+            <i class="fa-solid fa-comment-dots"></i>
+            <h4>User Feedback</h4>
+            <p style="font-size: 14px; margin-top: 5px; color: #718096;">Direct Inputs</p>
+        </div>
+        
+        <div class="s5-core">
+            <i class="fa-solid fa-microchip fa-3x"></i>
+            <h3>Hybrid<br>Recommendation<br>Engine</h3>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 6: CONTENT BASED -->
+<div class="slide-container bg-grid-light slide-content">
+    <div class="s6-layout">
+        <div class="s6-left">
+            <h2 class="slide-title">Content-Based Recommendation</h2>
+            <p>The system compares property features to find similarities, then recommends properties that closely match what the user is looking at.</p>
+            
+            <div class="s6-chips">
+                <div class="s6-chip"><i class="fa-solid fa-building"></i> Type</div>
+                <div class="s6-chip"><i class="fa-solid fa-location-dot"></i> Location</div>
+                <div class="s6-chip"><i class="fa-solid fa-tag"></i> Price</div>
+                <div class="s6-chip"><i class="fa-solid fa-maximize"></i> Size</div>
+                <div class="s6-chip"><i class="fa-solid fa-bed"></i> Beds & Baths</div>
+                <div class="s6-chip"><i class="fa-solid fa-credit-card"></i> Payment</div>
+                <div class="s6-chip"><i class="fa-solid fa-align-left"></i> Description</div>
+            </div>
+        </div>
+        <div class="s6-right">
+            <div class="card-mockup">
+                <div class="card-img-ph">
+                    <i class="fa-regular fa-image fa-2x" style="color: #A0AEC0;"></i>
+                </div>
+                <div style="flex-grow: 1; border: 2px dashed #CBD5E0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #F7FAFC;">
+                    <div class="placeholder-label">Insert Property Card Screenshot</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 7: BEHAVIOR BASED -->
+<div class="slide-container bg-mesh slide-content" style="padding: 60px;">
+    <h2 class="slide-title">Behavior-Based Recommendation</h2>
+    <p>The system learns from user actions to build a preference profile.</p>
+    
+    <div class="s7-journey">
+        <div class="s7-line"></div>
+        
+        <div class="s7-col">
+            <div class="s7-signal"><i class="fa-solid fa-heart"></i> Saved properties</div>
+            <div class="s7-signal"><i class="fa-solid fa-eye"></i> Viewed properties</div>
+            <div class="s7-signal"><i class="fa-solid fa-hand-pointer"></i> Clicked recommendations</div>
+            <div class="s7-signal"><i class="fa-solid fa-bookmark"></i> Saved AI listings</div>
+        </div>
+        
+        <div class="s7-profile">
+            <i class="fa-solid fa-user-astronaut fa-3x" style="margin-bottom: 10px;"></i>
+            <h3>User Preference<br>Profile</h3>
+        </div>
+        
+        <div class="s7-right browser-mockup">
+            <div class="browser-header">
+                <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            </div>
+            <div class="browser-content">
+                <div class="placeholder-label">
+                    <i class="fa-solid fa-chart-line fa-2x"></i>
+                    Insert User Activity / Saved Properties Screenshot
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 8: FEEDBACK LOOP (REDESIGNED) -->
+<div class="slide-container slide-content" style="background: linear-gradient(to right, #F4F6F5 50%, #FFFFFF 50%);">
+    <div class="s8-layout">
+        <!-- Left: 45% Large Card Mockup -->
+        <div class="s8-left">
+            <div class="s8-card-mockup">
+                <div class="s8-card-content">
+                    <div class="placeholder-label">
+                        <i class="fa-solid fa-mobile-screen fa-2x"></i>
+                        Insert Property Recommendation<br>Screenshot
+                    </div>
+                </div>
+                <!-- Feedback Buttons Integrated in Card -->
+                <div class="s8-buttons-container">
+                    <div class="s8-btn green"><i class="fa-solid fa-thumbs-up"></i> Interested</div>
+                    <div class="s8-btn gold"><i class="fa-solid fa-money-bill-wave"></i> Too Expensive</div>
+                    <div class="s8-btn red"><i class="fa-solid fa-thumbs-down"></i> Not For Me</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right: Text and Loop Diagram -->
+        <div class="s8-right">
+            <h2 class="slide-title">User Feedback Loop</h2>
+            <p>Users can give direct feedback on the recommendations they receive. This feedback helps the system improve future recommendations.</p>
+            
+            <ul class="s8-list">
+                <li><i class="fa-solid fa-circle-check text-green-600" style="color: var(--green-accent);"></i> Interested</li>
+                <li><i class="fa-solid fa-circle-exclamation text-yellow-600" style="color: var(--gold-accent);"></i> Too Expensive</li>
+                <li><i class="fa-solid fa-circle-xmark text-red-600" style="color: var(--red-accent);"></i> Not For Me</li>
+            </ul>
+            
+            <div class="s8-loop-diagram">
+                <div class="s8-loop-node">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    User Feedback
+                </div>
+                <i class="fa-solid fa-arrow-right-long s8-loop-arrow"></i>
+                <div class="s8-loop-node" style="color: var(--dark-green);">
+                    <i class="fa-solid fa-microchip" style="color: var(--dark-green);"></i>
+                    AI Engine
+                </div>
+                <i class="fa-solid fa-arrow-right-long s8-loop-arrow"></i>
+                <div class="s8-loop-node">
+                    <i class="fa-solid fa-bullseye"></i>
+                    Better Recs
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 9: USER FLOW -->
+<div class="slide-container bg-grid-light slide-content" style="padding: 60px;">
+    <h2 class="slide-title" style="text-align: center;">User Flow</h2>
+    <p style="text-align: center; max-width: 800px; margin: 0 auto;">The seamless journey from search to personalized recommendations.</p>
+    
+    <div class="s9-flow">
+        <div class="s9-line"></div>
+        
+        <div class="s9-step">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            <h4>Search / Browse</h4>
+        </div>
+        <div class="s9-step">
+            <i class="fa-solid fa-door-open"></i>
+            <h4>Open Property</h4>
+        </div>
+        <div class="s9-step">
+            <i class="fa-solid fa-satellite-dish"></i>
+            <h4>Collect Signals</h4>
+        </div>
+        <div class="s9-step ai">
+            <i class="fa-solid fa-brain"></i>
+            <h4>AI Engine</h4>
+        </div>
+        <div class="s9-step">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <h4>Recommendations</h4>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 10: PLACEMENT -->
+<div class="slide-container bg-mesh slide-content">
+    <div style="padding: 40px 60px 20px;">
+        <h2 class="slide-title">Recommendation Placement</h2>
+        <p>AI recommendations appear in two main places to keep them close to the user journey.</p>
+    </div>
+    
+    <div class="s10-layout">
+        <div class="s10-col">
+            <div class="s10-label"><i class="fa-solid fa-house-chimney-window"></i> Property Details Page</div>
+            <div class="browser-mockup" style="height: 100%;">
+                <div class="browser-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                <div class="browser-content">
+                    <div class="placeholder-label">Insert Property Details Recommendation Screenshot</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="s10-col">
+            <div class="s10-label"><i class="fa-solid fa-address-card"></i> AI Personalization Page</div>
+            <div class="browser-mockup" style="height: 100%;">
+                <div class="browser-header"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                <div class="browser-content">
+                    <div class="placeholder-label">Insert AI Personalization Page Screenshot</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 11: TECH STACK -->
+<div class="slide-container bg-grid slide-content" style="padding: 60px;">
+    <h2 class="slide-title" style="text-align: center;">Technologies Used</h2>
+    
+    <div class="s11-stack">
+        <div class="s11-layer">
+            <div class="s11-title"><i class="fa-solid fa-desktop"></i> Frontend</div>
+            <div class="s11-content">
+                <span>HTML, CSS, JavaScript, Bootstrap</span>
+                <div style="flex-grow: 1;"></div>
+                <div class="s11-icons"><i class="fa-brands fa-html5"></i> <i class="fa-brands fa-css3-alt"></i> <i class="fa-brands fa-js"></i> <i class="fa-brands fa-bootstrap"></i></div>
+            </div>
+        </div>
+        
+        <div class="s11-layer">
+            <div class="s11-title"><i class="fa-solid fa-server"></i> Backend & DB</div>
+            <div class="s11-content">
+                <span>PHP, MySQL</span>
+                <div style="flex-grow: 1;"></div>
+                <div class="s11-icons"><i class="fa-brands fa-php"></i> <i class="fa-solid fa-database"></i></div>
+            </div>
+        </div>
+        
+        <div class="s11-layer">
+            <div class="s11-title"><i class="fa-solid fa-robot"></i> AI Service</div>
+            <div class="s11-content">
+                <span>Python, CSV Dataset, Similarity Scoring</span>
+                <div style="flex-grow: 1;"></div>
+                <div class="s11-icons"><i class="fa-brands fa-python"></i> <i class="fa-solid fa-file-csv"></i></div>
+            </div>
+        </div>
+        
+        <div class="s11-layer">
+            <div class="s11-title"><i class="fa-solid fa-screwdriver-wrench"></i> Tools</div>
+            <div class="s11-content">
+                <span>XAMPP, phpMyAdmin</span>
+                <div style="flex-grow: 1;"></div>
+                <div class="s11-icons"><i class="fa-solid fa-gear"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT PRESENTATION ENGINE -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const body = document.body;
+        // Select all original slides
+        const slides = Array.from(document.querySelectorAll('.slide-content'));
+        let currentSlide = 0;
+        
+        // 1. Setup Presentation Layout Container
+        const area = document.createElement('div');
+        area.id = 'presentation-area';
+        body.appendChild(area);
+        
+        const wrappers = [];
+
+        slides.forEach((slide) => {
+            // Move slide from body to wrapper
+            slide.parentNode.removeChild(slide);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'slide-wrapper';
+            wrapper.appendChild(slide);
+            area.appendChild(wrapper);
+            wrappers.push(wrapper);
+            
+            // 2. Add animation classes to elements within the slide for staggered effect
+            const animatables = slide.querySelectorAll('h1, h2.slide-title, p, .s2-card, .s3-card, .s4-col, .s4-vs, .s5-node, .s5-core, .s6-chip, .card-mockup, .browser-mockup, .s7-signal, .s7-profile, .s8-card-mockup, .s8-list li, .s8-loop-diagram, .s9-step, .s10-label, .s11-layer, .s1-tag');
+            
+            let delay = 0.1;
+            animatables.forEach((el) => {
+                el.classList.add('animate-item');
+                el.style.transitionDelay = `${delay}s`;
+                delay += 0.08; // Stagger each element by 80ms
+            });
+        });
+
+        // 3. Create Navigation UI
+        const nav = document.createElement('div');
+        nav.className = 'presentation-nav';
+        nav.innerHTML = `
+            <button id="prevBtn" title="Previous Slide (Left Arrow)"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+            <button id="nextBtn" title="Next Slide (Right Arrow)"><i class="fa-solid fa-chevron-right"></i></button>
+            <div class="slide-counter"><span id="currentCount">1</span> / ${slides.length}</div>
+        `;
+        body.appendChild(nav);
+
+        // 4. Update Engine Logic
+        const updatePresentation = () => {
+            wrappers.forEach((wrapper, index) => {
+                wrapper.classList.remove('active', 'past');
+                if (index === currentSlide) {
+                    wrapper.classList.add('active');
+                } else if (index < currentSlide) {
+                    wrapper.classList.add('past');
+                }
+            });
+            
+            // Update UI elements
+            document.getElementById('currentCount').innerText = currentSlide + 1;
+            document.getElementById('progressBar').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+            
+            // Button states
+            document.getElementById('prevBtn').style.opacity = currentSlide === 0 ? '0.3' : '1';
+            document.getElementById('prevBtn').style.cursor = currentSlide === 0 ? 'default' : 'pointer';
+            
+            document.getElementById('nextBtn').style.opacity = currentSlide === slides.length - 1 ? '0.3' : '1';
+            document.getElementById('nextBtn').style.cursor = currentSlide === slides.length - 1 ? 'default' : 'pointer';
+        };
+
+        const goToNext = () => {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updatePresentation();
+            }
+        };
+
+        const goToPrev = () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updatePresentation();
+            }
+        };
+
+        // 5. Event Listeners
+        document.getElementById('nextBtn').addEventListener('click', goToNext);
+        document.getElementById('prevBtn').addEventListener('click', goToPrev);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === 'Enter') {
+                e.preventDefault();
+                goToNext();
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToPrev();
+            }
+        });
+
+        // 6. Responsive Scaling
+        // Keeps the 1280x720 aspect ratio perfectly scaled to any screen size
+        const scaleSlides = () => {
+            // Find the available space
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // Calculate scale based on standard 1280x720 presentation size + some padding
+            const scale = Math.min(windowWidth / 1350, windowHeight / 800);
+            
+            slides.forEach(slide => {
+                slide.style.transform = `scale(${scale})`;
+            });
+        };
+        
+        window.addEventListener('resize', scaleSlides);
+        
+        // Initialize
+        scaleSlides();
+        updatePresentation();
+    });
+</script>
+</body>
+</html>
